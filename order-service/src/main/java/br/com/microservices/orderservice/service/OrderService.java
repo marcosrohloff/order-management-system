@@ -1,5 +1,6 @@
 package br.com.microservices.orderservice.service;
 
+import br.com.microservices.orderservice.client.ProductRestClient;
 import br.com.microservices.orderservice.dto.request.OrderItemRequest;
 import br.com.microservices.orderservice.dto.request.OrderRequest;
 import br.com.microservices.orderservice.dto.response.OrderItemResponse;
@@ -25,6 +26,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
 
+    private final ProductRestClient productRestClient;
     public List<OrderResponse> getAllOrders(){
         return orderRepository.findAll()
                 .stream()
@@ -43,15 +45,14 @@ public class OrderService {
 
         for (OrderItemRequest itemRequest:request.items()) {
 
-            //ProductResponse product = productFeignClient.getProductById(itemRequest.productId());
-
+            ProductResponse product = productRestClient.getProductById(itemRequest.productId());
             OrderItem item = new OrderItem();
+
             item.setProductId(itemRequest.productId());
             item.setQuantity(itemRequest.quantity());
-            item.setUnitPrice(itemRequest.unitPrice());
-            //BigDecimal lineTotal =unitPrice.multiply(BigDecimal.valueOf(itemRequest.quantity()));
-            BigDecimal lineTotal = itemRequest.unitPrice()
-                    .multiply(BigDecimal.valueOf(itemRequest.quantity()));
+            BigDecimal unitPrice = product.price();
+            BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(itemRequest.quantity()));
+            item.setUnitPrice(unitPrice);
             item.setLineTotal(lineTotal);
             order.addItem(item);
 

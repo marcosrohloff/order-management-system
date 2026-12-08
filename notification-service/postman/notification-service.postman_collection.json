@@ -1,0 +1,90 @@
+{
+  "info": {
+    "_postman_id": "8c1222bb-6c8c-4c57-b7f2-4c238ebf67d5",
+    "name": "Notification Service",
+    "description": "Endpoints para criar e consultar notificações e marcá-las como lidas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    },
+    {
+      "key": "notificationId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create notification",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": {{userId}},\n  \"title\": \"Order update\",\n  \"message\": \"Your order was created\",\n  \"type\": \"ORDER_CREATED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const notification = pm.response.json();",
+              "    if (notification.id !== undefined) {",
+              "        pm.collectionVariables.set('notificationId', notification.id);",
+              "    }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "List user notifications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/notifications/user/{{userId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "List unread user notifications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/notifications/user/{{userId}}/unread"
+      },
+      "response": []
+    },
+    {
+      "name": "Mark notification as read",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{baseUrl}}/api/notifications/{{notificationId}}/read"
+      },
+      "response": []
+    }
+  ]
+}

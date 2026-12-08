@@ -12,5 +12,6 @@ public record OrderRequest(
         @Positive(message = "User ID must be positive")
         Long userId,
         @NotEmpty(message = "Order must contain at least one item")
-        List<@Valid OrderItemRequest> items) {
+        List<@Valid OrderItemRequest> items
+) {
 }
